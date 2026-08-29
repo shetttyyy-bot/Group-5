@@ -1,0 +1,3431 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<title>Aqua Guardian AI</title>
+
+<link
+href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap"
+rel="stylesheet">
+
+<!-- TensorFlow -->
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs"></script>
+
+<!-- Teachable Machine -->
+<script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@0.8/dist/teachablemachine-image.min.js"></script>
+
+<!-- EmailJS -->
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+
+<!-- jsPDF -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+
+<style>
+
+/* =====================================================
+   GLOBAL
+===================================================== */
+
+*{
+box-sizing:border-box;
+}
+
+body{
+
+margin:0;
+
+font-family:Poppins,sans-serif;
+
+background:
+linear-gradient(
+135deg,
+#e0f7ff,
+#f7ffff,
+#e8fff4
+);
+
+color:#17324d;
+
+}
+
+
+/* =====================================================
+   LOGIN
+===================================================== */
+
+#loginPage{
+
+position:fixed;
+
+inset:0;
+
+display:flex;
+
+align-items:center;
+
+justify-content:center;
+
+background:
+linear-gradient(
+135deg,
+#006994,
+#00b4d8,
+#48cae4,
+#90e0ef
+);
+
+z-index:9999;
+
+}
+
+.login-card{
+
+width:390px;
+
+max-width:90%;
+
+background:rgba(255,255,255,0.95);
+
+padding:40px;
+
+border-radius:30px;
+
+box-shadow:
+0 25px 70px
+rgba(0,0,0,0.25);
+
+text-align:center;
+
+}
+
+.logo{
+
+font-size:55px;
+
+}
+
+.login-card h1{
+
+color:#0077b6;
+
+margin:5px 0;
+
+font-size:30px;
+
+}
+
+.login-card p{
+
+color:#557;
+
+font-size:14px;
+
+}
+
+.login-card input{
+
+width:100%;
+
+padding:14px;
+
+border:1px solid #ccd;
+
+border-radius:12px;
+
+margin-top:12px;
+
+font-family:Poppins;
+
+}
+
+.login-btn{
+
+width:100%;
+
+padding:14px;
+
+border:none;
+
+border-radius:15px;
+
+margin-top:20px;
+
+background:
+linear-gradient(
+135deg,
+#0077b6,
+#00b4d8
+);
+
+color:white;
+
+font-size:16px;
+
+font-weight:600;
+
+cursor:pointer;
+
+}
+
+.login-btn:hover{
+
+transform:scale(1.02);
+
+}
+
+.login-error{
+
+color:#e63946;
+
+font-size:13px;
+
+margin-top:10px;
+
+}
+
+
+/* =====================================================
+   APP
+===================================================== */
+
+#app{
+
+display:none;
+
+}
+
+
+/* =====================================================
+   TOP BAR
+===================================================== */
+
+.topbar{
+
+position:sticky;
+
+top:0;
+
+z-index:100;
+
+height:70px;
+
+background:
+rgba(255,255,255,0.9);
+
+backdrop-filter:blur(15px);
+
+display:flex;
+
+align-items:center;
+
+justify-content:space-between;
+
+padding:0 5%;
+
+box-shadow:
+0 4px 20px
+rgba(0,0,0,0.08);
+
+}
+
+.brand{
+
+display:flex;
+
+align-items:center;
+
+gap:10px;
+
+font-weight:800;
+
+font-size:22px;
+
+color:#0077b6;
+
+}
+
+.brand span{
+
+font-size:30px;
+
+}
+
+.user-area{
+
+display:flex;
+
+align-items:center;
+
+gap:15px;
+
+}
+
+.user-name{
+
+font-size:14px;
+
+font-weight:600;
+
+}
+
+.logout{
+
+background:#ef476f;
+
+color:white;
+
+border:none;
+
+padding:9px 17px;
+
+border-radius:20px;
+
+cursor:pointer;
+
+font-family:Poppins;
+
+}
+
+
+/* =====================================================
+   NAVIGATION
+===================================================== */
+
+.navbar{
+
+display:flex;
+
+justify-content:center;
+
+gap:10px;
+
+padding:15px;
+
+background:white;
+
+box-shadow:
+0 3px 15px
+rgba(0,0,0,.05);
+
+position:sticky;
+
+top:70px;
+
+z-index:90;
+
+}
+
+.navbar button{
+
+background:#eefaff;
+
+border:none;
+
+padding:10px 17px;
+
+border-radius:20px;
+
+color:#0077b6;
+
+cursor:pointer;
+
+font-family:Poppins;
+
+font-weight:500;
+
+}
+
+.navbar button:hover{
+
+background:#00b4d8;
+
+color:white;
+
+}
+
+
+/* =====================================================
+   HERO
+===================================================== */
+
+.hero{
+
+padding:70px 8%;
+
+background:
+
+linear-gradient(
+135deg,
+rgba(0,119,182,.95),
+rgba(0,180,216,.9)
+);
+
+color:white;
+
+display:grid;
+
+grid-template-columns:
+1.3fr 1fr;
+
+gap:40px;
+
+align-items:center;
+
+}
+
+.hero h1{
+
+font-size:48px;
+
+margin:0;
+
+}
+
+.hero p{
+
+font-size:17px;
+
+line-height:1.8;
+
+max-width:700px;
+
+}
+
+.hero-card{
+
+background:
+rgba(255,255,255,.18);
+
+backdrop-filter:blur(10px);
+
+padding:30px;
+
+border-radius:25px;
+
+text-align:center;
+
+}
+
+.hero-card .big{
+
+font-size:70px;
+
+}
+
+
+/* =====================================================
+   SECTIONS
+===================================================== */
+
+section{
+
+padding:60px 8%;
+
+}
+
+.section-title{
+
+text-align:center;
+
+color:#0077b6;
+
+font-size:30px;
+
+margin-bottom:35px;
+
+}
+
+.section-subtitle{
+
+text-align:center;
+
+color:#667;
+
+max-width:750px;
+
+margin:
+-20px auto 30px;
+
+}
+
+
+/* =====================================================
+   DASHBOARD
+===================================================== */
+
+.dashboard{
+
+display:grid;
+
+grid-template-columns:
+repeat(auto-fit,minmax(200px,1fr));
+
+gap:20px;
+
+}
+
+.stat{
+
+padding:25px;
+
+border-radius:22px;
+
+background:white;
+
+box-shadow:
+0 8px 25px
+rgba(0,0,0,.08);
+
+text-align:center;
+
+}
+
+.stat-icon{
+
+font-size:35px;
+
+}
+
+.stat h2{
+
+font-size:32px;
+
+margin:5px;
+
+color:#0077b6;
+
+}
+
+.stat p{
+
+margin:0;
+
+color:#667;
+
+}
+
+
+/* =====================================================
+   CARDS
+===================================================== */
+
+.card{
+
+background:
+rgba(255,255,255,.9);
+
+padding:28px;
+
+border-radius:25px;
+
+box-shadow:
+0 8px 30px
+rgba(0,0,0,.08);
+
+margin-bottom:25px;
+
+}
+
+
+/* =====================================================
+   BUTTON
+===================================================== */
+
+.main-btn{
+
+background:
+linear-gradient(
+135deg,
+#00b4d8,
+#0077b6
+);
+
+color:white;
+
+border:none;
+
+padding:13px 22px;
+
+border-radius:25px;
+
+font-family:Poppins;
+
+font-weight:600;
+
+cursor:pointer;
+
+margin-top:10px;
+
+}
+
+.main-btn:hover{
+
+transform:translateY(-2px);
+
+}
+
+
+/* =====================================================
+   AI SCANNER
+===================================================== */
+
+.scanner-grid{
+
+display:grid;
+
+grid-template-columns:
+1fr 1fr;
+
+gap:30px;
+
+}
+
+.upload-area{
+
+border:
+2px dashed #00b4d8;
+
+border-radius:20px;
+
+padding:35px;
+
+text-align:center;
+
+background:#f1fcff;
+
+}
+
+.upload-area input{
+
+margin-top:20px;
+
+}
+
+#img{
+
+width:100%;
+
+max-height:350px;
+
+object-fit:contain;
+
+border-radius:18px;
+
+margin-top:20px;
+
+display:none;
+
+}
+
+.ai-result{
+
+padding:22px;
+
+background:#e8faff;
+
+border-radius:20px;
+
+margin-top:20px;
+
+font-size:17px;
+
+line-height:1.8;
+
+}
+
+.model-status{
+
+color:#667;
+
+font-size:13px;
+
+}
+
+
+/* =====================================================
+   CONFIDENCE
+===================================================== */
+
+.confidence-bar{
+
+width:100%;
+
+height:18px;
+
+background:#ddd;
+
+border-radius:20px;
+
+overflow:hidden;
+
+}
+
+.confidence-fill{
+
+height:100%;
+
+width:0%;
+
+background:
+linear-gradient(
+90deg,
+#06d6a0,
+#ffd166,
+#ef476f
+);
+
+transition:.6s;
+
+}
+
+
+/* =====================================================
+   SOLUTION
+===================================================== */
+
+.solution-box{
+
+background:
+linear-gradient(
+135deg,
+#effff7,
+#ffffff
+);
+
+border-left:
+6px solid #06d6a0;
+
+padding:25px;
+
+border-radius:20px;
+
+line-height:1.8;
+
+margin-top:20px;
+
+}
+
+.solution-box h3{
+
+color:#0077b6;
+
+}
+
+
+/* =====================================================
+   GRAPH AREA
+===================================================== */
+
+.graph-section{
+
+background:
+linear-gradient(
+135deg,
+#f8ffff,
+#eafff7
+);
+
+}
+
+.graph-grid{
+
+display:grid;
+
+grid-template-columns:
+1fr 1fr;
+
+gap:30px;
+
+}
+
+.graph-card{
+
+background:white;
+
+padding:25px;
+
+border-radius:25px;
+
+box-shadow:
+0 8px 30px
+rgba(0,0,0,.08);
+
+}
+
+.graph-card h3{
+
+color:#0077b6;
+
+text-align:center;
+
+}
+
+.chart-container{
+
+height:330px;
+
+position:relative;
+
+}
+
+
+/* =====================================================
+   5W1H
+===================================================== */
+
+.fivew-section{
+
+background:
+linear-gradient(
+135deg,
+#e8faff,
+#f7fff8
+);
+
+}
+
+.fivew-controls{
+
+text-align:center;
+
+margin-bottom:30px;
+
+}
+
+.fivew-grid{
+
+display:grid;
+
+grid-template-columns:
+repeat(auto-fit,minmax(220px,1fr));
+
+gap:20px;
+
+}
+
+.fivew-card{
+
+padding:25px;
+
+border-radius:22px;
+
+background:white;
+
+box-shadow:
+0 8px 25px
+rgba(0,0,0,.08);
+
+border-top:5px solid #00b4d8;
+
+}
+
+.fivew-card h3{
+
+color:#0077b6;
+
+margin-top:0;
+
+font-size:21px;
+
+}
+
+.fivew-card p{
+
+line-height:1.7;
+
+color:#556;
+
+}
+
+
+/* =====================================================
+   OTHER FEATURES
+===================================================== */
+
+.feature-grid{
+
+display:grid;
+
+grid-template-columns:
+repeat(auto-fit,minmax(250px,1fr));
+
+gap:20px;
+
+}
+
+.feature-card{
+
+background:white;
+
+padding:25px;
+
+border-radius:20px;
+
+box-shadow:
+0 7px 25px
+rgba(0,0,0,.07);
+
+}
+
+.feature-card h3{
+
+color:#0077b6;
+
+}
+
+
+/* =====================================================
+   FORM
+===================================================== */
+
+input,
+select,
+textarea{
+
+width:100%;
+
+padding:12px;
+
+border:1px solid #ccd;
+
+border-radius:12px;
+
+font-family:Poppins;
+
+margin-top:8px;
+
+}
+
+
+/* =====================================================
+   FOOTER
+===================================================== */
+
+footer{
+
+background:#023e5a;
+
+color:white;
+
+text-align:center;
+
+padding:35px;
+
+}
+
+
+/* =====================================================
+   RESPONSIVE
+===================================================== */
+
+@media(max-width:800px){
+
+.hero{
+
+grid-template-columns:1fr;
+
+}
+
+.hero h1{
+
+font-size:36px;
+
+}
+
+.scanner-grid,
+.graph-grid{
+
+grid-template-columns:1fr;
+
+}
+
+.navbar{
+
+overflow-x:auto;
+
+justify-content:flex-start;
+
+}
+
+.topbar{
+
+padding:0 3%;
+
+}
+
+.user-name{
+
+display:none;
+
+}
+
+}
+
+</style>
+
+</head>
+
+
+<body>
+
+
+<!-- =====================================================
+     LOGIN PAGE
+===================================================== -->
+
+<div id="loginPage">
+
+<div class="login-card">
+
+<div class="logo">🌊</div>
+
+<h1>Aqua Guardian</h1>
+
+<p>
+AI-powered marine pollution monitoring
+and environmental protection platform
+</p>
+
+<input
+type="text"
+id="loginUser"
+placeholder="Username"
+>
+
+<input
+type="password"
+id="loginPass"
+placeholder="Password"
+>
+
+<button
+class="login-btn"
+onclick="login()"
+>
+🔐 Login to Aqua Guardian
+</button>
+
+<p id="loginError"
+class="login-error">
+</p>
+
+<p style="font-size:12px;">
+Demo: enter any username and password
+</p>
+
+</div>
+
+</div>
+
+
+
+<!-- =====================================================
+     APPLICATION
+===================================================== -->
+
+<div id="app">
+
+
+<!-- TOP BAR -->
+
+<div class="topbar">
+
+<div class="brand">
+
+<span>🌊</span>
+
+Aqua Guardian
+
+</div>
+
+<div class="user-area">
+
+<div class="user-name">
+
+Welcome, <span id="displayUser">Guardian</span>
+
+</div>
+
+<button
+class="logout"
+onclick="logout()"
+>
+
+🚪 Logout
+
+</button>
+
+</div>
+
+</div>
+
+
+
+<!-- NAVIGATION -->
+
+<div class="navbar">
+
+<button onclick="goTo('dashboard')">
+📊 Dashboard
+</button>
+
+<button onclick="goTo('scanner')">
+📸 AI Scanner
+</button>
+
+<button onclick="goTo('graphs')">
+📈 AI Graphs
+</button>
+
+<button onclick="goTo('fivew')">
+🧠 5W1H
+</button>
+
+<button onclick="goTo('booking')">
+📅 Consultation
+</button>
+
+</div>
+
+
+
+<!-- =====================================================
+     HERO
+===================================================== -->
+
+<div class="hero">
+
+<div>
+
+<h1>
+🌊 Protect Water.
+<br>
+Protect Life.
+</h1>
+
+<p>
+
+Aqua Guardian is an AI-powered environmental
+platform designed to identify visible marine
+pollution, understand its impact and provide
+practical environmental solutions.
+
+</p>
+
+<button
+class="main-btn"
+onclick="goTo('scanner')"
+>
+
+📸 Start AI Scan
+
+</button>
+
+</div>
+
+
+<div class="hero-card">
+
+<div class="big">🌊🐢</div>
+
+<h2>
+AI Marine Guardian
+</h2>
+
+<p>
+Detect • Understand • Protect
+</p>
+
+</div>
+
+</div>
+
+
+
+<!-- =====================================================
+     DASHBOARD
+===================================================== -->
+
+<section id="dashboard">
+
+<h2 class="section-title">
+📊 Aqua Guardian Dashboard
+</h2>
+
+<p class="section-subtitle">
+
+Monitor environmental indicators and
+AI activity from one place.
+
+</p>
+
+<div class="dashboard">
+
+<div class="stat">
+
+<div class="stat-icon">💧</div>
+
+<h2 id="wq">96%</h2>
+
+<p>Water Quality</p>
+
+</div>
+
+
+<div class="stat">
+
+<div class="stat-icon">🌱</div>
+
+<h2 id="phl">93%</h2>
+
+<p>Environmental Health</p>
+
+</div>
+
+
+<div class="stat">
+
+<div class="stat-icon">🤖</div>
+
+<h2 id="ai">98%</h2>
+
+<p>AI Efficiency</p>
+
+</div>
+
+
+<div class="stat">
+
+<div class="stat-icon">🌍</div>
+
+<h2 id="eco">90%</h2>
+
+<p>Eco Score</p>
+
+</div>
+
+</div>
+
+</section>
+
+
+
+<!-- =====================================================
+     AI SCANNER
+===================================================== -->
+
+<section id="scanner">
+
+<h2 class="section-title">
+📸 Marine Pollution AI Scanner
+</h2>
+
+<p class="section-subtitle">
+
+Upload an image of a marine or aquatic environment.
+The trained AI model will classify visible patterns.
+
+</p>
+
+
+<div class="scanner-grid">
+
+
+<div class="card">
+
+<div class="upload-area">
+
+<h3>🌊 Upload Environmental Image</h3>
+
+<p>
+
+Choose a photograph of water,
+marine areas, beaches or aquatic environments.
+
+</p>
+
+<input
+type="file"
+id="imageUpload"
+accept="image/*"
+onchange="analyzeImage(event)"
+>
+
+</div>
+
+
+<img
+id="img"
+alt="Uploaded environmental image"
+>
+
+
+<p
+id="modelStatus"
+class="model-status"
+>
+
+🤖 Loading AI model...
+
+</p>
+
+</div>
+
+
+
+<div class="card">
+
+<h3>
+🤖 AI Analysis
+</h3>
+
+<div
+id="scanOut"
+class="ai-result"
+>
+
+Upload an image to begin AI analysis.
+
+</div>
+
+
+<div
+id="confidenceContainer"
+style="display:none;"
+>
+
+<p>
+
+AI Confidence:
+
+<strong id="confidenceText">
+0%
+</strong>
+
+</p>
+
+<div class="confidence-bar">
+
+<div
+id="confidenceFill"
+class="confidence-fill">
+</div>
+
+</div>
+
+</div>
+
+
+<button
+class="main-btn"
+onclick="showSolution()"
+>
+
+💡 Generate AI Solution
+
+</button>
+
+
+<div
+id="solutionOut"
+class="solution-box"
+style="display:none;"
+>
+</div>
+
+</div>
+
+</div>
+
+</section>
+
+
+
+<!-- =====================================================
+     GRAPH SECTION
+===================================================== -->
+
+<section
+id="graphs"
+class="graph-section"
+>
+
+<h2 class="section-title">
+📊 AI Environmental Analytics
+</h2>
+
+<p class="section-subtitle">
+
+Visual representation of the AI analysis,
+pollution indicators and environmental solutions.
+
+</p>
+
+
+<div class="graph-grid">
+
+
+<!-- BAR GRAPH -->
+
+<div class="graph-card">
+
+<h3>
+🌈 AI Solution Impact
+</h3>
+
+<div class="chart-container">
+
+<canvas id="solutionChart"></canvas>
+
+</div>
+
+</div>
+
+
+<!-- LINE GRAPH -->
+
+<div class="graph-card">
+
+<h3>
+📈 Pollution Monitoring Trend
+</h3>
+
+<div class="chart-container">
+
+<canvas id="lineChart"></canvas>
+
+</div>
+
+</div>
+
+</div>
+
+</section>
+
+
+
+<!-- =====================================================
+     5W1H
+===================================================== -->
+
+<section
+id="fivew"
+class="fivew-section"
+>
+
+<h2 class="section-title">
+🧠 Environmental 5W + 1H Analysis
+</h2>
+
+<p class="section-subtitle">
+
+After AI classification, Aqua Guardian can
+explain the environmental problem using
+Who, What, When, Where, Why and How.
+
+</p>
+
+
+<div class="fivew-controls">
+
+<button
+class="main-btn"
+onclick="show5W1H()"
+>
+
+🧠 Show 5W + 1H Analysis
+
+</button>
+
+<p
+id="fivewStatus"
+style="margin-top:15px;color:#667;"
+>
+
+Upload and analyze an image first.
+
+</p>
+
+</div>
+
+
+<div
+id="fivewGrid"
+class="fivew-grid"
+>
+
+</div>
+
+</section>
+
+
+
+<!-- =====================================================
+     OTHER ENVIRONMENTAL FEATURES
+===================================================== -->
+
+<section>
+
+<h2 class="section-title">
+🌱 Aqua Guardian Environmental Tools
+</h2>
+
+<div class="feature-grid">
+
+
+<div class="feature-card">
+
+<h3>
+💧 Water Quality
+</h3>
+
+<p>
+
+Monitor pH, turbidity and other water-quality
+indicators to understand aquatic conditions.
+
+</p>
+
+</div>
+
+
+<div class="feature-card">
+
+<h3>
+♻️ Waste Management
+</h3>
+
+<p>
+
+Promote responsible collection,
+segregation and recycling of waste.
+
+</p>
+
+</div>
+
+
+<div class="feature-card">
+
+<h3>
+🐢 Marine Protection
+</h3>
+
+<p>
+
+Protect aquatic animals and habitats
+from human-generated pollution.
+
+</p>
+
+</div>
+
+
+<div class="feature-card">
+
+<h3>
+🌱 Sustainable Action
+</h3>
+
+<p>
+
+Encourage communities to reduce waste
+and protect waterways.
+
+</p>
+
+</div>
+
+
+<div class="feature-card">
+
+<h3>
+🌦️ Weather Insight
+</h3>
+
+<button
+class="main-btn"
+onclick="weather()"
+>
+
+Get Insight
+
+</button>
+
+<p id="weatherOut"></p>
+
+</div>
+
+</div>
+
+</section>
+
+
+
+<!-- =====================================================
+     BOOKING
+===================================================== -->
+
+<section id="booking">
+
+<h2 class="section-title">
+📅 Environmental Consultation
+</h2>
+
+<div class="card">
+
+<h3>
+Book an Aqua Guardian Consultation
+</h3>
+
+<input
+type="date"
+id="date"
+>
+
+<button
+class="main-btn"
+onclick="book()"
+>
+
+📅 Book Consultation
+
+</button>
+
+<p id="bookOut"></p>
+
+</div>
+
+</section>
+
+
+
+<!-- FOOTER -->
+
+<footer>
+
+<h3>
+🌊 Aqua Guardian
+</h3>
+
+<p>
+AI for cleaner water and healthier ecosystems.
+</p>
+
+<p>
+© 2026 Aqua Guardian AI Platform
+</p>
+
+</footer>
+
+</div>
+
+
+
+<script>
+
+/* =====================================================
+   LOGIN SYSTEM
+===================================================== */
+
+function login(){
+
+const username =
+document.getElementById("loginUser").value.trim();
+
+const password =
+document.getElementById("loginPass").value.trim();
+
+const error =
+document.getElementById("loginError");
+
+
+if(!username || !password){
+
+error.innerHTML =
+"⚠️ Please enter username and password.";
+
+return;
+
+}
+
+
+localStorage.setItem(
+"aquaGuardianLoggedIn",
+"true"
+);
+
+localStorage.setItem(
+"aquaGuardianUser",
+username
+);
+
+
+showApp(username);
+
+}
+
+
+/* =====================================================
+   SHOW APP
+===================================================== */
+
+function showApp(username){
+
+document.getElementById(
+"loginPage"
+).style.display="none";
+
+document.getElementById(
+"app"
+).style.display="block";
+
+document.getElementById(
+"displayUser"
+).innerHTML =
+username || "Guardian";
+
+}
+
+
+/* =====================================================
+   LOGOUT
+===================================================== */
+
+function logout(){
+
+localStorage.removeItem(
+"aquaGuardianLoggedIn"
+);
+
+localStorage.removeItem(
+"aquaGuardianUser"
+);
+
+location.reload();
+
+}
+
+
+/* =====================================================
+   CHECK LOGIN
+===================================================== */
+
+window.addEventListener(
+"load",
+function(){
+
+const logged =
+localStorage.getItem(
+"aquaGuardianLoggedIn"
+);
+
+const username =
+localStorage.getItem(
+"aquaGuardianUser"
+);
+
+
+if(logged==="true"){
+
+showApp(username);
+
+}
+
+loadPollutionModel();
+
+createCharts();
+
+}
+
+);
+
+
+/* =====================================================
+   NAVIGATION
+===================================================== */
+
+function goTo(id){
+
+const element =
+document.getElementById(id);
+
+if(element){
+
+element.scrollIntoView({
+behavior:"smooth"
+});
+
+}
+
+}
+
+
+/* =====================================================
+   EMAILJS
+===================================================== */
+
+const EMAILJS_PUBLIC_KEY =
+"NXLXAPj_UtujyPFCC";
+
+const EMAILJS_SERVICE_ID =
+"service_07251tq";
+
+const EMAILJS_TEMPLATE_ID =
+"template_xpik1xl";
+
+const ADMIN_EMAIL =
+"yashcapstone2026@gmail.com";
+
+
+emailjs.init({
+
+publicKey:
+EMAILJS_PUBLIC_KEY
+
+});
+
+
+/* =====================================================
+   TEACHABLE MACHINE
+===================================================== */
+
+const MODEL_URL =
+"https://teachablemachine.withgoogle.com/models/f627pWuFn/";
+
+let pollutionModel=null;
+
+let lastAIClass="";
+
+let lastConfidence=0;
+
+let lastDetectionTime="";
+
+let lastImageData="";
+
+
+/* =====================================================
+   LOAD MODEL
+===================================================== */
+
+async function loadPollutionModel(){
+
+const status =
+document.getElementById("modelStatus");
+
+if(!status) return;
+
+
+try{
+
+status.innerHTML =
+"⏳ Loading Marine Pollution AI...";
+
+
+pollutionModel =
+await tmImage.load(
+MODEL_URL+"model.json",
+MODEL_URL+"metadata.json"
+);
+
+
+status.innerHTML =
+"✅ Marine Pollution AI Ready";
+
+}
+
+catch(error){
+
+console.error(error);
+
+status.innerHTML =
+"❌ AI model could not be loaded.";
+
+}
+
+}
+
+
+/* =====================================================
+   IMAGE ANALYSIS
+===================================================== */
+
+async function analyzeImage(event){
+
+const file =
+event.target.files[0];
+
+if(!file) return;
+
+
+const img =
+document.getElementById("img");
+
+const output =
+document.getElementById("scanOut");
+
+const confidenceContainer =
+document.getElementById(
+"confidenceContainer"
+);
+
+const confidenceText =
+document.getElementById(
+"confidenceText"
+);
+
+const confidenceFill =
+document.getElementById(
+"confidenceFill"
+);
+
+const solution =
+document.getElementById(
+"solutionOut"
+);
+
+
+solution.style.display="none";
+
+solution.innerHTML="";
+
+
+if(!file.type.startsWith("image/")){
+
+output.innerHTML =
+"❌ Please upload an image.";
+
+return;
+
+}
+
+
+/* SAVE IMAGE */
+
+const reader =
+new FileReader();
+
+reader.onload=function(e){
+
+lastImageData=e.target.result;
+
+};
+
+reader.readAsDataURL(file);
+
+
+/* DISPLAY IMAGE */
+
+img.src=
+URL.createObjectURL(file);
+
+img.style.display="block";
+
+
+output.innerHTML=
+"🔍 <strong>AI is analyzing the image...</strong>";
+
+confidenceContainer.style.display="none";
+
+
+img.onload=async function(){
+
+try{
+
+if(!pollutionModel){
+
+await loadPollutionModel();
+
+}
+
+if(!pollutionModel){
+
+output.innerHTML=
+"❌ AI model unavailable.";
+
+return;
+
+}
+
+
+const predictions =
+await pollutionModel.predict(img);
+
+
+let bestPrediction =
+predictions[0];
+
+
+for(
+let i=1;
+i<predictions.length;
+i++
+){
+
+if(
+predictions[i].probability >
+bestPrediction.probability
+){
+
+bestPrediction =
+predictions[i];
+
+}
+
+}
+
+
+const className =
+bestPrediction.className;
+
+const probability =
+bestPrediction.probability;
+
+const confidence =
+(probability*100).toFixed(1);
+
+
+lastAIClass =
+className;
+
+lastConfidence =
+probability;
+
+lastDetectionTime =
+new Date().toLocaleString();
+
+
+const lowerClass =
+className.toLowerCase();
+
+
+const notPolluted=
+
+lowerClass.includes("not polluted") ||
+lowerClass.includes("not-polluted") ||
+lowerClass.includes("non polluted") ||
+lowerClass.includes("clean") ||
+lowerClass.includes("unpolluted");
+
+
+const polluted=
+
+lowerClass.includes("polluted") ||
+lowerClass.includes("pollution") ||
+lowerClass.includes("plastic") ||
+lowerClass.includes("oil") ||
+lowerClass.includes("garbage") ||
+lowerClass.includes("trash") ||
+lowerClass.includes("waste") ||
+lowerClass.includes("dirty") ||
+lowerClass.includes("muddy") ||
+lowerClass.includes("chemical") ||
+lowerClass.includes("toxic") ||
+lowerClass.includes("algae") ||
+lowerClass.includes("algal");
+
+
+if(polluted && !notPolluted){
+
+output.innerHTML=
+
+"🚨 <strong>MARINE POLLUTION DETECTED</strong><br><br>"+
+
+"Classification: <strong>"+
+className+
+"</strong><br><br>"+
+
+"⚠️ Visual patterns associated with pollution were detected.";
+
+}
+
+else if(notPolluted){
+
+output.innerHTML=
+
+"✅ <strong>NO POLLUTION DETECTED</strong><br><br>"+
+
+"Classification: <strong>"+
+className+
+"</strong><br><br>"+
+
+"🌊 The image appears relatively clean according to the AI model.";
+
+}
+
+else{
+
+output.innerHTML=
+
+"🤖 <strong>AI CLASSIFICATION</strong><br><br>"+
+
+"Result: <strong>"+
+className+
+"</strong>";
+
+}
+
+
+confidenceContainer.style.display="block";
+
+confidenceText.innerHTML=
+confidence+"%";
+
+confidenceFill.style.width=
+confidence+"%";
+
+
+/* UPDATE GRAPHS */
+
+updateCharts();
+
+}
+
+catch(error){
+
+console.error(error);
+
+output.innerHTML=
+"❌ AI analysis failed. Please try another image.";
+
+confidenceContainer.style.display=
+"none";
+
+}
+
+};
+
+}
+
+
+/* =====================================================
+   AI SOLUTION
+===================================================== */
+
+function showSolution(){
+
+const solution =
+document.getElementById(
+"solutionOut"
+);
+
+const className =
+lastAIClass.toLowerCase();
+
+
+if(!lastAIClass){
+
+solution.style.display="block";
+
+solution.innerHTML=`
+
+<h3>⚠️ Analyze an Image First</h3>
+
+Please upload an environmental image
+and wait for the AI classification.
+
+`;
+
+return;
+
+}
+
+
+/* PLASTIC */
+
+if(
+className.includes("plastic") ||
+className.includes("garbage") ||
+className.includes("trash") ||
+className.includes("waste")
+){
+
+solution.innerHTML=`
+
+<h3>🧴 Plastic / Solid Waste Pollution</h3>
+
+<strong>⚠️ Negative Impacts</strong><br>
+
+• Marine animals may ingest plastic.<br>
+• Animals may become trapped in waste.<br>
+• Plastic can damage marine habitats.<br>
+• Microplastics can enter food chains.<br>
+• Beaches and waterways can become polluted.<br><br>
+
+<strong>💡 Recommended Solutions</strong><br>
+
+• Reduce single-use plastic.<br>
+• Improve waste collection.<br>
+• Recycle plastic responsibly.<br>
+• Conduct regular cleanup programmes.<br>
+• Prevent waste from entering waterways.<br>
+• Educate communities about plastic pollution.
+
+`;
+
+}
+
+
+/* OIL */
+
+else if(
+className.includes("oil") ||
+className.includes("petroleum")
+){
+
+solution.innerHTML=`
+
+<h3>🛢️ Oil Pollution</h3>
+
+<strong>⚠️ Negative Impacts</strong><br>
+
+• Can harm aquatic organisms.<br>
+• Can affect birds and marine animals.<br>
+• Can damage coastal habitats.<br>
+• Can reduce water quality.<br>
+• Can affect fishing and tourism.<br><br>
+
+<strong>💡 Recommended Solutions</strong><br>
+
+• Report suspected contamination.<br>
+• Identify the source safely.<br>
+• Use appropriate containment methods.<br>
+• Use professional spill-cleanup procedures.<br>
+• Conduct water-quality testing.<br>
+• Continue monitoring after cleanup.
+
+`;
+
+}
+
+
+/* DIRTY WATER */
+
+else if(
+className.includes("dirty") ||
+className.includes("muddy") ||
+className.includes("turbid") ||
+className.includes("sediment")
+){
+
+solution.innerHTML=`
+
+<h3>💧 Dirty / Turbid Water</h3>
+
+<strong>⚠️ Negative Impacts</strong><br>
+
+• Reduces water clarity.<br>
+• Can stress aquatic organisms.<br>
+• Excess sediment can cover habitats.<br>
+• Can reduce light penetration.<br>
+• Can indicate poor water quality.<br><br>
+
+<strong>💡 Recommended Solutions</strong><br>
+
+• Identify runoff sources.<br>
+• Control soil erosion.<br>
+• Increase vegetation around waterways.<br>
+• Improve stormwater management.<br>
+• Test turbidity and water quality.<br>
+• Remove accumulated waste appropriately.
+
+`;
+
+}
+
+
+/* CHEMICAL */
+
+else if(
+className.includes("chemical") ||
+className.includes("industrial") ||
+className.includes("toxic")
+){
+
+solution.innerHTML=`
+
+<h3>🏭 Chemical / Industrial Pollution</h3>
+
+<strong>⚠️ Negative Impacts</strong><br>
+
+• Can harm aquatic organisms.<br>
+• Can reduce water quality.<br>
+• Some contaminants can accumulate in organisms.<br>
+• Sensitive habitats can be damaged.<br>
+• Human livelihoods can be affected.<br><br>
+
+<strong>💡 Recommended Solutions</strong><br>
+
+• Identify pollution sources.<br>
+• Test water professionally.<br>
+• Treat wastewater before discharge.<br>
+• Prevent untreated wastewater entering waterways.<br>
+• Monitor chemical parameters.<br>
+• Restore affected habitats.
+
+`;
+
+}
+
+
+/* ALGAE */
+
+else if(
+className.includes("algae") ||
+className.includes("algal") ||
+className.includes("green water")
+){
+
+solution.innerHTML=`
+
+<h3>🟢 Possible Algal Bloom</h3>
+
+<strong>⚠️ Negative Impacts</strong><br>
+
+• Can reduce available oxygen.<br>
+• Can disrupt aquatic ecosystems.<br>
+• Dense algae can reduce sunlight.<br>
+• Aquatic organisms may become stressed.<br><br>
+
+<strong>💡 Recommended Solutions</strong><br>
+
+• Test nutrient levels.<br>
+• Identify excess nutrient sources.<br>
+• Reduce nutrient-rich runoff.<br>
+• Improve wastewater treatment.<br>
+• Maintain vegetation buffers.<br>
+• Monitor the affected water body.
+
+`;
+
+}
+
+
+/* CLEAN */
+
+else if(
+className.includes("clean") ||
+className.includes("not polluted") ||
+className.includes("unpolluted")
+){
+
+solution.innerHTML=`
+
+<h3>✅ Clean / No Obvious Pollution</h3>
+
+The AI did not identify strong visual
+patterns associated with pollution.
+
+<br><br>
+
+<strong>🌱 Preventive Actions</strong><br>
+
+• Continue responsible waste management.<br>
+• Reduce plastic pollution.<br>
+• Protect aquatic wildlife.<br>
+• Monitor water quality regularly.<br>
+• Protect surrounding habitats.<br>
+• Maintain wastewater systems.<br>
+• Promote environmental awareness.
+
+`;
+
+}
+
+
+/* GENERAL */
+
+else{
+
+solution.innerHTML=`
+
+<h3>🌊 General Marine Pollution</h3>
+
+<strong>⚠️ Negative Impacts</strong><br>
+
+• Can harm aquatic life.<br>
+• Can reduce water quality.<br>
+• Can damage aquatic habitats.<br>
+• Can affect food chains.<br>
+• Can affect fishing and local livelihoods.<br><br>
+
+<strong>💡 Recommended Solutions</strong><br>
+
+• Improve waste management.<br>
+• Reduce pollution entering waterways.<br>
+• Perform water-quality testing.<br>
+• Control untreated wastewater.<br>
+• Protect aquatic habitats.<br>
+• Conduct environmental monitoring.
+
+`;
+
+}
+
+
+solution.style.display="block";
+
+
+/* UPDATE GRAPH */
+
+updateCharts();
+
+}
+
+
+/* =====================================================
+   5W1H DATABASE
+===================================================== */
+
+const fiveW1HData={
+
+
+plastic:{
+
+what:
+"Plastic and solid waste pollution is the accumulation of discarded plastic, packaging and other waste in aquatic environments.",
+
+who:
+"Marine animals, fish, birds, coastal communities and people dependent on aquatic ecosystems can be affected.",
+
+when:
+"It can occur whenever waste is improperly discarded, especially after heavy rainfall, storms or periods of increased human activity.",
+
+where:
+"It commonly occurs near beaches, rivers, drainage outlets, coastal areas and locations with poor waste management.",
+
+why:
+"Plastic pollution occurs because of littering, inadequate waste collection, excessive single-use plastic and waste entering waterways.",
+
+how:
+"Reduce single-use plastic, improve waste collection and recycling, conduct cleanups and prevent waste from entering water bodies."
+
+},
+
+
+oil:{
+
+what:
+"Oil pollution occurs when petroleum or oil products enter marine or freshwater environments.",
+
+who:
+"Fish, birds, marine organisms, coastal communities, fishermen and tourism-related activities may be affected.",
+
+when:
+"It can occur after spills, leaks, accidents, improper disposal or failures in oil-handling systems.",
+
+where:
+"It may occur around ports, coastal waters, shipping routes, industrial areas and locations near oil-handling facilities.",
+
+why:
+"Oil pollution can result from accidental spills, leaks, transportation incidents and poor handling of petroleum products.",
+
+how:
+"Prevent spills, report contamination, contain the affected area safely and use trained professionals for appropriate cleanup."
+
+},
+
+
+dirty:{
+
+what:
+"Dirty or turbid water contains suspended particles such as sediment and other material that reduce water clarity.",
+
+who:
+"Aquatic organisms, plants, fish and communities that depend on healthy waterways may be affected.",
+
+when:
+"It may increase after heavy rain, construction, flooding, erosion or uncontrolled runoff.",
+
+where:
+"It is commonly seen in rivers, lakes, ponds, drainage channels and coastal waters.",
+
+why:
+"Common causes include soil erosion, construction runoff, poor drainage and sediment entering waterways.",
+
+how:
+"Control erosion, improve drainage, increase vegetation buffers and monitor water quality."
+
+},
+
+
+chemical:{
+
+what:
+"Chemical pollution occurs when harmful chemical substances enter aquatic environments.",
+
+who:
+"Fish, aquatic organisms, plants, wildlife and communities relying on water resources may be affected.",
+
+when:
+"It can occur when untreated industrial or chemical wastewater enters a water body.",
+
+where:
+"It may occur near industrial areas, factories, wastewater outlets and polluted drainage systems.",
+
+why:
+"Possible causes include untreated wastewater, industrial discharge, chemical leaks and improper disposal.",
+
+how:
+"Treat wastewater, control pollution sources, conduct water-quality testing and follow environmental regulations."
+
+},
+
+
+algae:{
+
+what:
+"An algal bloom is an unusually rapid increase in algae in a water body.",
+
+who:
+"Fish, aquatic organisms, plants and people using the affected water body may be affected.",
+
+when:
+"Blooms can occur when water contains excess nutrients and environmental conditions favour rapid algal growth.",
+
+where:
+"They may occur in lakes, ponds, rivers, reservoirs and coastal waters.",
+
+why:
+"Excess nutrients such as nitrogen and phosphorus can contribute to excessive algal growth.",
+
+how:
+"Reduce nutrient runoff, improve wastewater treatment and regularly monitor water quality."
+
+},
+
+
+clean:{
+
+what:
+"The AI did not identify strong visible patterns associated with marine pollution.",
+
+who:
+"Aquatic organisms, wildlife and communities benefit when waterways remain clean and healthy.",
+
+when:
+"Environmental conditions should continue to be monitored regularly even when an image appears clean.",
+
+where:
+"The uploaded image represents an aquatic environment that appears relatively clean.",
+
+why:
+"Good waste management, pollution prevention and environmental protection can help maintain cleaner waterways.",
+
+how:
+"Continue responsible waste management, pollution prevention, monitoring and protection of aquatic habitats."
+
+},
+
+
+general:{
+
+what:
+"Marine pollution refers to harmful materials or substances entering aquatic and marine environments.",
+
+who:
+"Marine animals, aquatic plants, wildlife, communities and people dependent on water resources can be affected.",
+
+when:
+"Pollution can occur whenever harmful waste or contaminants enter waterways.",
+
+where:
+"It can occur in rivers, lakes, ponds, oceans, beaches and coastal areas.",
+
+why:
+"Major causes include waste, untreated wastewater, plastic, chemicals, oil and runoff.",
+
+how:
+"Reduce pollution at its source, improve waste management, monitor water quality and protect aquatic ecosystems."
+
+}
+
+};
+
+
+/* =====================================================
+   FIND 5W1H CATEGORY
+===================================================== */
+
+function get5W1HCategory(){
+
+const c =
+lastAIClass.toLowerCase();
+
+
+if(
+c.includes("plastic") ||
+c.includes("garbage") ||
+c.includes("trash") ||
+c.includes("waste")
+)
+
+return "plastic";
+
+
+if(
+c.includes("oil") ||
+c.includes("petroleum")
+)
+
+return "oil";
+
+
+if(
+c.includes("dirty") ||
+c.includes("muddy") ||
+c.includes("turbid") ||
+c.includes("sediment")
+)
+
+return "dirty";
+
+
+if(
+c.includes("chemical") ||
+c.includes("industrial") ||
+c.includes("toxic")
+)
+
+return "chemical";
+
+
+if(
+c.includes("algae") ||
+c.includes("algal") ||
+c.includes("green water")
+)
+
+return "algae";
+
+
+if(
+c.includes("clean") ||
+c.includes("not polluted") ||
+c.includes("unpolluted")
+)
+
+return "clean";
+
+
+return "general";
+
+}
+
+
+/* =====================================================
+   DISPLAY 5W1H
+===================================================== */
+
+function show5W1H(){
+
+const grid =
+document.getElementById("fivewGrid");
+
+const status =
+document.getElementById("fivewStatus");
+
+
+if(!lastAIClass){
+
+status.innerHTML=
+"⚠️ Please upload and analyze an image first.";
+
+grid.innerHTML="";
+
+return;
+
+}
+
+
+const category =
+get5W1HCategory();
+
+const data =
+fiveW1HData[category];
+
+
+grid.innerHTML=`
+
+<div class="fivew-card">
+
+<h3>❓ WHAT?</h3>
+
+<p>
+${data.what}
+</p>
+
+</div>
+
+
+<div class="fivew-card">
+
+<h3>👥 WHO?</h3>
+
+<p>
+${data.who}
+</p>
+
+</div>
+
+
+<div class="fivew-card">
+
+<h3>⏰ WHEN?</h3>
+
+<p>
+${data.when}
+</p>
+
+</div>
+
+
+<div class="fivew-card">
+
+<h3>📍 WHERE?</h3>
+
+<p>
+${data.where}
+</p>
+
+</div>
+
+
+<div class="fivew-card">
+
+<h3>❓ WHY?</h3>
+
+<p>
+${data.why}
+</p>
+
+</div>
+
+
+<div class="fivew-card">
+
+<h3>⚙️ HOW?</h3>
+
+<p>
+${data.how}
+</p>
+
+</div>
+
+`;
+
+
+status.innerHTML=
+"✅ 5W + 1H generated for: <strong>"+
+lastAIClass+
+"</strong>";
+
+}
+
+
+/* =====================================================
+   CHARTS
+===================================================== */
+
+let solutionChart;
+
+let lineChart;
+
+
+/* =====================================================
+   CREATE CHARTS
+===================================================== */
+
+function createCharts(){
+
+const solutionCanvas =
+document.getElementById(
+"solutionChart"
+);
+
+const lineCanvas =
+document.getElementById(
+"lineChart"
+);
+
+
+if(!solutionCanvas || !lineCanvas)
+return;
+
+
+/* BAR GRAPH */
+
+solutionChart =
+new Chart(
+solutionCanvas,
+{
+
+type:"bar",
+
+data:{
+
+labels:[
+"Waste Removal",
+"Recycling",
+"Water Treatment",
+"Habitat Protection",
+"Monitoring",
+"Awareness"
+],
+
+datasets:[{
+
+label:
+"AI Recommended Impact",
+
+data:[
+82,
+91,
+76,
+88,
+95,
+85
+],
+
+backgroundColor:[
+"#ff6b6b",
+"#ffd166",
+"#06d6a0",
+"#118ab2",
+"#8338ec",
+"#ff8fab"
+],
+
+borderRadius:12
+
+}]
+
+},
+
+options:{
+
+responsive:true,
+
+maintainAspectRatio:false,
+
+plugins:{
+
+legend:{
+display:false
+}
+
+},
+
+scales:{
+
+y:{
+beginAtZero:true,
+max:100
+}
+
+}
+
+}
+
+}
+);
+
+
+/* LINE GRAPH */
+
+lineChart =
+new Chart(
+lineCanvas,
+{
+
+type:"line",
+
+data:{
+
+labels:[
+"Day 1",
+"Day 2",
+"Day 3",
+"Day 4",
+"Day 5",
+"Day 6",
+"Day 7"
+],
+
+datasets:[{
+
+label:
+"Pollution Indicator",
+
+data:[
+32,
+45,
+39,
+55,
+48,
+67,
+lastConfidence ?
+lastConfidence*100 :
+61
+],
+
+borderColor:
+"#0077b6",
+
+backgroundColor:
+"rgba(0,180,216,.2)",
+
+fill:true,
+
+tension:.4,
+
+pointBackgroundColor:[
+"#ff006e",
+"#8338ec",
+"#3a86ff",
+"#06d6a0",
+"#ffbe0b",
+"#fb5607",
+"#ef476f"
+],
+
+pointRadius:6
+
+}]
+
+},
+
+options:{
+
+responsive:true,
+
+maintainAspectRatio:false,
+
+scales:{
+
+y:{
+beginAtZero:true,
+max:100
+}
+
+}
+
+}
+
+}
+
+);
+
+}
+
+
+/* =====================================================
+   UPDATE CHART
+===================================================== */
+
+function updateCharts(){
+
+if(!solutionChart || !lineChart)
+return;
+
+
+const confidence =
+lastConfidence*100;
+
+
+solutionChart.data.datasets[0].data=[
+
+Math.min(100,70+confidence*.2),
+
+Math.min(100,75+confidence*.18),
+
+Math.min(100,65+confidence*.22),
+
+Math.min(100,78+confidence*.15),
+
+Math.min(100,80+confidence*.17),
+
+Math.min(100,72+confidence*.2)
+
+];
+
+
+solutionChart.update();
+
+
+lineChart.data.datasets[0].data=[
+
+35,
+42,
+38,
+51,
+48,
+60,
+confidence || 65
+
+];
+
+
+lineChart.update();
+
+}
+
+
+/* =====================================================
+   WEATHER
+===================================================== */
+
+function weather(){
+
+const arr=[
+
+"🌧 Rain expected: improve drainage around water systems.",
+
+"☀️ Hot conditions: monitor water levels and aquatic habitats.",
+
+"🌤 Stable weather: suitable for environmental monitoring.",
+
+"🌧 Wet conditions: watch for runoff carrying waste into waterways."
+
+];
+
+
+document.getElementById(
+"weatherOut"
+).innerHTML=
+
+arr[
+Math.floor(
+Math.random()*arr.length
+)
+];
+
+}
+
+
+/* =====================================================
+   LIVE DASHBOARD
+===================================================== */
+
+setInterval(()=>{
+
+const wq =
+document.getElementById("wq");
+
+const phl =
+document.getElementById("phl");
+
+const ai =
+document.getElementById("ai");
+
+const eco =
+document.getElementById("eco");
+
+
+if(wq){
+
+wq.innerHTML=
+(94+
+Math.floor(Math.random()*6))
++"%";
+
+phl.innerHTML=
+(90+
+Math.floor(Math.random()*9))
++"%";
+
+ai.innerHTML=
+(96+
+Math.floor(Math.random()*5))
++"%";
+
+eco.innerHTML=
+(85+
+Math.floor(Math.random()*11))
++"%";
+
+}
+
+},3000);
+
+
+/* =====================================================
+   PDF GENERATION
+===================================================== */
+
+async function generatePDF(){
+
+const {jsPDF} =
+window.jspdf;
+
+const doc =
+new jsPDF();
+
+
+doc.setFillColor(
+0,119,182
+);
+
+doc.rect(
+0,0,210,35,"F"
+);
+
+
+doc.setTextColor(
+255,255,255
+);
+
+doc.setFontSize(22);
+
+doc.text(
+"Aqua Guardian AI",
+20,17
+);
+
+doc.setFontSize(11);
+
+doc.text(
+"Marine Pollution Environmental Report",
+20,27
+);
+
+
+doc.setTextColor(
+30,30,30
+);
+
+
+let y=48;
+
+
+doc.setFontSize(16);
+
+doc.text(
+"AI Analysis Report",
+20,y
+);
+
+y+=12;
+
+
+doc.setFontSize(11);
+
+doc.text(
+"Classification: "+
+(lastAIClass || "No scan performed"),
+20,y
+);
+
+y+=8;
+
+
+doc.text(
+"Confidence: "+
+(
+lastAIClass ?
+(lastConfidence*100).toFixed(1)+"%" :
+"N/A"
+),
+20,y
+);
+
+y+=8;
+
+
+doc.text(
+"Detection Time: "+
+(
+lastDetectionTime ||
+"N/A"
+),
+20,y
+);
+
+y+=15;
+
+
+if(lastImageData){
+
+doc.setFontSize(13);
+
+doc.text(
+"Uploaded Image",
+20,y
+);
+
+y+=7;
+
+try{
+
+doc.addImage(
+lastImageData,
+"JPEG",
+20,y,
+100,70
+);
+
+y+=80;
+
+}
+catch(e){
+
+console.log(e);
+
+}
+
+}
+
+
+doc.setFontSize(13);
+
+doc.text(
+"AI Solution",
+20,y
+);
+
+y+=8;
+
+
+const solution =
+document.getElementById(
+"solutionOut"
+);
+
+
+const text =
+solution ?
+solution.innerText :
+"";
+
+
+doc.setFontSize(10);
+
+const lines =
+doc.splitTextToSize(
+text || "No solution generated.",
+170
+);
+
+
+doc.text(
+lines.slice(0,30),
+20,y
+);
+
+
+doc.setFontSize(9);
+
+doc.setTextColor(
+100,100,100
+);
+
+doc.text(
+"Generated by Aqua Guardian AI",
+20,285
+);
+
+doc.text(
+new Date().toLocaleString(),
+20,291
+);
+
+
+return doc;
+
+}
+
+
+/* =====================================================
+   BOOKING
+===================================================== */
+
+async function book(){
+
+const output =
+document.getElementById(
+"bookOut"
+);
+
+const date =
+document.getElementById(
+"date"
+).value;
+
+
+if(!date){
+
+output.innerHTML=
+"⚠️ Please select a date.";
+
+return;
+
+}
+
+
+const name =
+prompt(
+"Please enter your full name:"
+);
+
+if(!name){
+
+output.innerHTML=
+"⚠️ Booking cancelled.";
+
+return;
+
+}
+
+
+const phone =
+prompt(
+"Please enter your phone number:"
+);
+
+if(!phone){
+
+output.innerHTML=
+"⚠️ Booking cancelled.";
+
+return;
+
+}
+
+
+const customerEmail =
+prompt(
+"Please enter your email:"
+);
+
+if(!customerEmail){
+
+output.innerHTML=
+"⚠️ Booking cancelled.";
+
+return;
+
+}
+
+
+const time =
+prompt(
+"Enter preferred consultation time:"
+);
+
+if(!time){
+
+output.innerHTML=
+"⚠️ Booking cancelled.";
+
+return;
+
+}
+
+
+output.innerHTML=
+"⏳ Preparing your report...";
+
+
+try{
+
+const pdf =
+await generatePDF();
+
+
+const filename =
+"Aqua_Guardian_Report_"+
+name.replace(
+/[^a-zA-Z0-9]/g,
+"_"
+)+
+".pdf";
+
+
+pdf.save(filename);
+
+
+const params={
+
+name:name,
+
+phone:phone,
+
+customer_email:
+customerEmail,
+
+date:date,
+
+time:time,
+
+ai_result:
+lastAIClass ||
+"No AI scan performed",
+
+confidence:
+lastAIClass ?
+(lastConfidence*100).toFixed(1) :
+"N/A",
+
+detection_time:
+lastDetectionTime ||
+"N/A",
+
+to_email:
+ADMIN_EMAIL
+
+};
+
+
+await emailjs.send(
+
+EMAILJS_SERVICE_ID,
+
+EMAILJS_TEMPLATE_ID,
+
+params
+
+);
+
+
+output.innerHTML=
+
+"✅ <strong>Booking successful!</strong><br><br>"+
+
+"📅 Date: "+date+
+"<br>"+
+
+"⏰ Time: "+time+
+"<br><br>"+
+
+"📄 AI report downloaded."+
+"<br>"+
+
+"📧 Confirmation sent.";
+
+}
+
+catch(error){
+
+console.error(error);
+
+output.innerHTML=
+"❌ Something went wrong. Please check EmailJS configuration.";
+
+}
+
+}
+
+</script>
+
+</body>
+</html>
